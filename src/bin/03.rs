@@ -1,4 +1,4 @@
-use std::{collections::{HashMap, HashSet}, hash::Hash, ops::{Add, Sub}};
+use std::{collections::HashSet, hash::Hash, ops::{Add, Sub}};
 
 advent_of_code::solution!(3);
 
@@ -6,22 +6,6 @@ advent_of_code::solution!(3);
 struct Point {
     x: i64,
     y: i64,
-}
-
-#[derive(Hash, Eq, PartialEq, Clone, Copy, PartialOrd, Ord)]
-struct X(i64);
-#[derive(Hash, Eq, PartialEq, Clone, Copy, PartialOrd, Ord)]
-struct Y(i64);
-
-impl From<i64> for X {
-    fn from(value: i64) -> Self {
-        X(value)
-    }
-}
-impl From<i64> for Y {
-    fn from(value: i64) -> Self {
-        Y(value)
-    }
 }
 
 impl Point {
@@ -55,7 +39,7 @@ impl Add for Point {
 
 pub fn part_one(input: &str) -> Option<u64> {
     // get list of point
-    let points: Vec<Point> = input.trim()
+    let points: HashSet<Point> = input.trim()
         .split('\n')
         .into_iter()
         .enumerate()
@@ -66,39 +50,27 @@ pub fn part_one(input: &str) -> Option<u64> {
                 .enumerate()
                 .filter(|(_, c)| *c == '#')
                 .map(|(x, _)| Point{x: x as i64, y: y as i64})
-                .collect::<Vec<Point>>()
+                .collect::<HashSet<Point>>()
         })
         .flatten()
         .collect();
-
-    // hashmap on x and another on y
-    let mut hash_x: HashMap<X, HashSet<Y>> = HashMap::new();
-    let mut hash_y: HashMap<Y, HashSet<X>> = HashMap::new();
-
-    for point in &points {
-        hash_x.entry(X(point.x)).or_default().insert(Y(point.y));
-        hash_y.entry(Y(point.y)).or_default().insert(X(point.x));
-    }
 
     // for each point, find 1 point on x, another on y, and the last one
     let mut count = 0;
 
     for point in &points {
+        for second_point in &points {
+            if point.x >= second_point.x || point.y != second_point.y {
+                continue;
+            }
 
-        // for each y in x
-        if let Some(ys) = hash_x.get(&X(point.x)){
-            for second_point in ys {
-                if second_point <= &Y(point.y) {
-                    continue;
-                }
-                let distance = second_point.0 - point.y;
+            let diff = second_point.clone() - point.clone();
 
-                let third_point = hash_y.get(&Y(point.y)).map(|v| v.contains(&X(point.x+distance))).unwrap_or_default();
-                let fourth_point = hash_x.get(&X(point.x+distance)).map(|v| v.contains(&Y(point.y+distance))).unwrap_or_default();
+            let third_point_pos = second_point.clone() + diff.rotated_90();
+            let fourth_point_pos = third_point_pos.clone() + diff.rotated_90().rotated_90();
 
-                if third_point && fourth_point {
-                    count += 1;
-                }
+            if points.contains(&third_point_pos) && points.contains(&fourth_point_pos) {
+                count += 1;
             }
         }
     }
