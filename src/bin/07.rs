@@ -198,18 +198,4 @@ mod tests {
         let result = part_one(&advent_of_code::template::read_file("examples", DAY));
         assert_eq!(result, Some("10185,13797".to_string()));
     }
-
-    #[test]
-    fn test_matrice() {
-        let matrice = vec!(
-            (vec!(2.0, -1.0, -1.0), Vector2D::new(2.0, 2.0)),
-            (vec!(1.0, 0.0, 0.0), Vector2D::new(1.0, 1.0)),
-            (vec!(1.0, 1.0, 0.0), Vector2D::new(1.0, 1.0)),
-        );
-
-        let res = solve_matrice(matrice);
-
-        print_matrice(&res);
-    }
-
 }
